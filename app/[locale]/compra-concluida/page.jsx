@@ -53,12 +53,8 @@ export default async function PurchaseDonePage({ searchParams }) {
             <li>
               <span className="step-number">2</span>
               <div>
-                <strong>{product.server ? "Abra o programa e entre pelo navegador" : "Ative o programa com a sua chave"}</strong>
-                {product.server ? (
-                  <span>Confirme o acesso no site com a conta <strong>{user.email}</strong>. Não há chave para digitar.</span>
-                ) : (
-                  <span>Informe o e-mail <strong>{user.email}</strong> e copie a chave de ativação em <Link href="/pt/dashboard">Minha conta</Link>.</span>
-                )}
+                <strong>Abra o programa e entre pelo navegador</strong>
+                <span>Confirme o acesso no site com a conta <strong>{user.email}</strong>. Não há chave para digitar.</span>
               </div>
             </li>
             <li>

@@ -4,7 +4,7 @@ import { buildLicenseEmail } from "@/lib/email/license-email-template";
 import { sendEmail } from "@/lib/email/send-email";
 import { issueLicense, recordLicenseEvent } from "@/lib/licenses/issue";
 import { getProductPage } from "@/lib/product-pages";
-import { getProductOrNull, productPath } from "@/lib/products";
+import { getProductById, productPath } from "@/lib/products";
 import { queryOne } from "@/lib/neon/database";
 
 function jsonError(code, message, status = 400) {
@@ -44,16 +44,12 @@ export async function POST(request) {
     const body = await request.json();
     const customerEmail = String(body.email || "").trim().toLowerCase();
     const maxMachines = Math.max(1, Math.min(Number(body.maxMachines) || 1, 10));
-    const product = getProductOrNull(body.productId);
+    const product = getProductById(body.productId);
     const validityAmount = Number(body.validityAmount) > 0 ? Number(body.validityAmount) : null;
     const validityUnit = ["days", "months", "years"].includes(body.validityUnit)
       ? body.validityUnit
       : "months";
     const expiresAt = calculateExpiration(validityAmount, validityUnit);
-
-    if (!product) {
-      return jsonError("invalid_product", "Produto não encontrado.", 400);
-    }
 
     if (!customerEmail || !customerEmail.includes("@")) {
       return jsonError("invalid_email", "Informe um e-mail valido.", 400);
@@ -78,7 +74,6 @@ export async function POST(request) {
     const downloadUrl = new URL(productPath(product.id), request.url).toString();
     const emailTemplate = buildLicenseEmail({
       customerEmail,
-      licenseKey,
       orderNumber: order.order_number,
       product: productPage,
       expiresAt,

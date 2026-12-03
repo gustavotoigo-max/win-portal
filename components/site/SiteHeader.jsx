@@ -41,7 +41,7 @@ export default async function SiteHeader() {
 
         <nav className="main-nav" aria-label="Navegação principal">
           <div className="mega">
-            <Link className="nav-link mega-trigger" href="/pt/solucoes">
+            <Link className="nav-link mega-trigger" href="/pt/fbrecovery">
               Produtos
               <svg aria-hidden="true" viewBox="0 0 12 12" width="10" height="10"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
             </Link>
@@ -72,10 +72,8 @@ export default async function SiteHeader() {
           <details className="mobile-nav">
             <summary aria-label="Abrir menu"><Icon name="menu" /></summary>
             <div className="mobile-nav-panel">
-              <Link href="/pt/solucoes">Todos os produtos</Link>
-              {groups.flatMap((group) => group.products).map((product) => (
-                <Link href={product.pagePath} key={product.id}>{product.title}</Link>
-              ))}
+              <Link href="/pt/fbrecovery">FbRecovery</Link>
+              <Link href="/pt/sqlrecovery">Nexo SQL Recovery</Link>
               <Link href="/pt#como-funciona">Como funciona</Link>
               <Link href="/pt#perguntas">Dúvidas</Link>
               <Link href="/pt/dashboard">Minha conta</Link>

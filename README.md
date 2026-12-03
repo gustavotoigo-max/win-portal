@@ -80,14 +80,8 @@ pnpm dev
 Validacao de producao:
 
 ```bash
-pnpm test
-pnpm lint
 pnpm build
 ```
-
-Os testes usam serviços simulados: não acessam o banco nem enviam e-mails. Conferem
-o catálogo, os identificadores de ativação, os preços, as opções do ADM e a emissão
-manual de licenças com prazo e limite de computadores.
 
 ## Banco de dados
 
@@ -98,12 +92,12 @@ consultas protegidas.
 
 ## Loja (compra simulada)
 
-Os preços são definidos em **ADM → Produtos e preços** e ficam em
-`public.product_prices`. Não há gateway de pagamento: a compra exige um cupom
-válido e só conclui quando o total é zero. Os cupons são configurados em
-**ADM → Cupons**. A compra cria pedido e licença com o mesmo gerador usado pelo
-ADM (`lib/licenses/issue.js`), vinculada ao e-mail da conta, com validade e limite
-de computadores definidos pelo cupom.
+Cada produto tem um preco em `lib/products.js` (campo `price`, em reais). Nao ha
+gateway de pagamento: o pedido so e concluido quando um cupom zera o total. O
+cupom `COMPREAQUI` da 100% de desconto (definido em `lib/coupons.js`, somente no
+servidor). A compra cria pedido e licenca com o mesmo gerador usado pelo ADM
+(`lib/licenses/issue.js`), vinculada ao e-mail da conta, 1 computador, sem
+vencimento.
 
 Antes do primeiro deploy da loja, execute no Neon SQL Editor
 `neon/migrations/20261006_simulated_checkout.sql` (alteracao apenas aditiva na
@@ -148,45 +142,14 @@ Os aplicativos novos (começando pelo FbRecovery) entram com a conta do site pel
 `npap.device_authorization` no Neon, e o servidor lê de lá (o site nunca chama o servidor).
 
 - Migração: `neon/migrations/20261101_npap_server.sql` (schema `npap`, aditivo; não altera `public.*`).
-- Produtos com `server: true` em `lib/products.js` usam o NPAPcore. O id precisa
-  existir também em `npap.product`. Os demais mantêm a ativação por e-mail e chave.
-- `store: false`, quando definido, retira o produto da vitrine; a emissão pelo ADM continua disponível.
+- Produtos com `store: false` em `lib/products.js` (ex.: `fbrecovery`) ficam fora da vitrine e da loja;
+  a licença é criada pelo ADM. O id precisa existir também em `npap.product`.
 - O contrato antigo (`/api/ativar`, `/api/revalidar`) continua igual para os aplicativos atuais.
 
-## Catálogo de softwares
+## FbRecovery (único produto do site)
 
-O catálogo completo está em `/pt/solucoes`, na página inicial e no menu Produtos.
-As páginas, descrições e ícones dos dez softwares anteriores foram recuperados do
-histórico, mantendo os dois produtos atuais:
-
-| Produto | Página | Ativação |
-|---|---|---|
-| FbRecovery | `/pt/fbrecovery` | Conta pelo navegador |
-| Nexo SQL Recovery | `/pt/sqlrecovery` | Conta pelo navegador |
-| Image Analyzer | `/pt/solucoes/image-analyzer` | E-mail e chave |
-| PDF Analyzer | `/pt/solucoes/pdf-analyzer` | E-mail e chave |
-| Firebird Analyzer | `/pt/solucoes/firebird-analyzer` | E-mail e chave |
-| MySQL Analyzer | `/pt/solucoes/mysql-analyzer` | E-mail e chave |
-| Sector DBFB Repair | `/pt/solucoes/sector-dbfb-repair` | E-mail e chave |
-| DWG Cleaner | `/pt/solucoes/dwg-cleaner` | E-mail e chave |
-| Rename Folder | `/pt/solucoes/rename-folder` | E-mail e chave |
-| MDB Integrity | `/pt/solucoes/mdb-integrity` | E-mail e chave |
-| Empty Folder Cleaner | `/pt/solucoes/empty-folder-cleaner` | E-mail e chave |
-| Solução Completa | `/pt/solucoes/complete-solution` | E-mail e chave |
-
-Todos aparecem em **ADM → Emissão manual de licença**, **Produtos e preços** e
-**Cupons**. A emissão manual permite definir computadores e validade em dias,
-meses ou anos; em branco, a licença não vence. Os identificadores, aliases,
-prefixos de pedidos e nomes de executáveis existentes foram preservados.
-
-A restauração do catálogo não exige migração adicional nem modifica licenças,
-preços ou cupons já salvos. Um produto sem preço no banco continua marcado como
-**Sem preço** no ADM, conforme a regra atual do portal.
-
-## FbRecovery
-
-- Página: `/pt/fbrecovery`. O endereço `/pt/solucoes/fbrecovery` redireciona para ela.
-- O preço é configurado no ADM; a licença é ativada **com cupom** (`/pt/comprar/fbrecovery`).
+- Página: `/pt/fbrecovery`. Endereços antigos `/pt/solucoes/...` redirecionam para ela.
+- Valor R$ 0,00 por enquanto: a licença é ativada **com cupom** (`/pt/comprar/fbrecovery`).
 - "Baixar instalador" (`/api/download/fbrecovery`) baixa direto o `FbRecovery-Setup.exe` do release mais recente
   `fbrecovery-v<versão>` deste repositório (publicado pela automação do repositório FbRecovery).
 

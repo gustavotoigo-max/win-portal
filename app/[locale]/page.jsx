@@ -3,7 +3,7 @@ import Icon from "@/components/site/Icon";
 import ProductIcon from "@/components/site/ProductIcon";
 import PageShell from "@/components/site/PageShell";
 import ProductCard from "@/components/site/ProductCard";
-import { getPricedProductPage, getPricedProductPagesByCategory } from "@/lib/prices";
+import { getPricedProductPage } from "@/lib/prices";
 
 const highlights = [
   ["database", "Qualquer versão", "Do Firebird 1.5 ao 5.0, identificada sozinha."],
@@ -15,12 +15,11 @@ const highlights = [
 const steps = [
   ["Crie sua conta", "Cadastre-se com e-mail ou com a sua conta Google."],
   ["Ative a licença", "Conclua a compra com o seu cupom. A licença aparece em Minha conta."],
-  ["Baixe e ative", "Instale o software. Use a chave em Minha conta ou entre pelo navegador, conforme o produto."],
-  ["Comece a usar", "Abra o programa e execute a tarefa que você precisa."]
+  ["Baixe e entre", "Instale o FbRecovery e confirme o acesso no site, sem chave."],
+  ["Recupere o banco", "Abra o arquivo .fdb e receba o banco novo, pronto para uso."]
 ];
 
 const faq = [
-  ["Como ativo os outros softwares?", "Nos programas com chave, informe o e-mail da sua conta e a chave disponível em Minha conta. FbRecovery e Nexo SQL Recovery entram pelo navegador."],
   ["Como ativo o FbRecovery?", "Abra o programa e clique para entrar: o navegador abre o site e você confirma com a sua conta. Não há chave para digitar."],
   ["O arquivo original é alterado?", "Nunca. O banco recuperado é sempre um arquivo novo, na pasta que você escolher."],
   ["Meus arquivos ficam guardados?", "Não. O banco é usado apenas durante a análise e a recuperação e é apagado assim que o resultado é baixado."],
@@ -32,7 +31,6 @@ export const revalidate = 300;
 
 export default async function HomePage() {
   const product = await getPricedProductPage("fbrecovery");
-  const groups = await getPricedProductPagesByCategory();
 
   return (
     <PageShell>
@@ -97,15 +95,12 @@ export default async function HomePage() {
       <section className="section" id="produtos">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Produtos</span>
-            <h2>Ferramentas para o seu trabalho</h2>
-            <p>Recupere dados, confira bancos e organize arquivos. Escolha o software para cada tarefa.</p>
-            <Link className="btn btn-ghost" href="/pt/solucoes">Ver todos os produtos</Link>
+            <span className="eyebrow">Produto</span>
+            <h2>Menos tempo com o sistema parado</h2>
+            <p>Diagnóstico rápido e um banco pronto para uso, com relatório para mostrar ao cliente.</p>
           </div>
           <div className="product-grid">
-            {groups.flatMap((group) => group.products).map((item) => (
-              <ProductCard key={item.id} product={item} featured={item.id === product.id} />
-            ))}
+            <ProductCard product={product} featured />
           </div>
         </div>
       </section>
@@ -114,7 +109,7 @@ export default async function HomePage() {
         <div className="container">
           <div className="section-head">
             <span className="eyebrow">Como funciona</span>
-            <h2>Comece em quatro passos</h2>
+            <h2>Recuperação em quatro passos</h2>
           </div>
           <ol className="steps">
             {steps.map(([title, text], index) => (
