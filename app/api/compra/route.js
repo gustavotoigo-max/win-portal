@@ -42,7 +42,7 @@ export async function POST(request) {
     if (!coupon) {
       return jsonError("invalid_coupon", "Cupom inválido ou expirado.", 400);
     }
-    if (await alreadyRedeemed(coupon.id, user.id)) {
+    if (!coupon.builtin && await alreadyRedeemed(coupon.id, user.id)) {
       return jsonError("coupon_used", "Você já usou este cupom.", 400);
     }
 
@@ -56,7 +56,10 @@ export async function POST(request) {
     }
 
     // reserva o uso (prazo, limite e uso único conferidos de forma atômica)
-    reserved = await redeemCoupon(coupon.code, product.id, user.id, String(user.email).trim().toLowerCase());
+    // (cupom fixo, como o COMPREAQUI, não tem controle de usos)
+    reserved = coupon.builtin
+      ? coupon
+      : await redeemCoupon(coupon.code, product.id, user.id, String(user.email).trim().toLowerCase());
     if (!reserved) {
       return jsonError("invalid_coupon", "Este cupom não pode mais ser usado.", 400);
     }
@@ -83,7 +86,7 @@ export async function POST(request) {
       },
       eventNote: `Coupon purchase by ${customerEmail} with coupon ${reserved.code}`
     });
-    await attachOrderToRedemption(reserved.id, user.id, order.order_number);
+    if (!reserved.builtin) await attachOrderToRedemption(reserved.id, user.id, order.order_number);
     const done = reserved;
     reserved = null;
 
@@ -113,7 +116,7 @@ export async function POST(request) {
     return NextResponse.json({ ok: true, orderNumber: order.order_number });
   } catch (error) {
     console.error("Coupon purchase failed:", error);
-    if (reserved && user) await releaseCoupon(reserved.id, user.id).catch(() => {});
+    if (reserved && !reserved.builtin && user) await releaseCoupon(reserved.id, user.id).catch(() => {});
     return jsonError("server_error", "Não foi possível concluir a compra agora. Tente novamente.", 500);
   }
 }
