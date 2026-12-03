@@ -104,7 +104,10 @@ test("vitrine, páginas, compra e ADM compartilham o preço salvo", async () => 
   assert.equal(catalog.find((product) => product.id === page.id).priceCents, 45678);
   assert.equal((await prices.getPricedProduct({ id: page.id })).price, page.price);
   assert.equal(catalog.length, 12);
-  assert.equal(catalog.find((product) => product.id === "pdf-analyzer").priceCents, null);
+  // sem valor no banco: preço padrão do catálogo; FbRecovery sem preço padrão continua "sem preço"
+  assert.equal(catalog.find((product) => product.id === "pdf-analyzer").priceCents, 35000);
+  assert.equal((await prices.getPricedProductPage("pdf-analyzer")).price, 350);
+  assert.equal(catalog.find((product) => product.id === "fbrecovery").priceCents, null);
 });
 
 test("ADM oferece os 12 produtos, limite de computadores e validade", () => {
@@ -186,4 +189,18 @@ test("emissão manual respeita produto, computadores e prazo; rejeita produto in
   admin = { isAuthenticated: true, isAdmin: false };
   assert.equal((await POST(request("image-analyzer"))).status, 403);
   assert.equal(issued.length, count);
+});
+
+test("COMPREAQUI vale 100% em todos os produtos, sem depender do banco", async () => {
+  const coupons = loadModule("lib/coupons.js", {
+    "@/lib/neon/database": { query: async () => [], queryOne: async () => null }
+  });
+  const { products } = loadModule("lib/products.js");
+  for (const product of products) {
+    const coupon = await coupons.findCoupon(" compreaqui ", product.id);
+    assert.ok(coupon?.builtin, product.id);
+    const quote = coupons.quoteOrder({ ...product, price: product.price || 500 }, coupon);
+    assert.equal(quote.total, 0, product.id);
+  }
+  assert.equal(await coupons.findCoupon("INVALIDO", "image-analyzer"), null);
 });
