@@ -11,7 +11,8 @@ export default function SiteFooter() {
       <div className="container footer-grid">
         <div className="footer-brand">
           <Brand />
-          <p>Bancos Firebird e SQL Server que não abrem de volta ao trabalho.</p>
+          <p>Recuperação de dados, diagnóstico de bancos e organização de arquivos.</p>
+          <Link href="/pt/solucoes">Todos os produtos</Link>
         </div>
         {groups.map((group) => (
           <div key={group.key}>
