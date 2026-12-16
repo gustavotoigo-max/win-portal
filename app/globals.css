@@ -1719,6 +1719,24 @@ p {
   font-size: 0.95rem;
 }
 
+.product-screen {
+  margin: 0;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.product-screen img {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius);
+}
+
 .activation-card {
   padding: 32px;
   background: var(--bg);

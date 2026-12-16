@@ -104,6 +104,18 @@ export default async function ProductPage({ params }) {
         </div>
       </section>
 
+      {product.screenshot && (
+        <section className="section section-tight">
+          <div className="container">
+            <figure className="product-screen">
+              {/* Tela real do programa (captura do CI na marca Nexotool). */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={product.screenshot} alt={`Tela do ${product.title}`} loading="lazy" />
+            </figure>
+          </div>
+        </section>
+      )}
+
       <section className="section section-tight">
         <div className="container">
           <div className="section-head">
@@ -136,11 +148,19 @@ export default async function ProductPage({ params }) {
           <div className="activation-card">
             <span className="eyebrow">Ativação</span>
             <h3>Como ativar depois da compra</h3>
-            <ol className="mini-steps">
-              <li>Baixe e execute o <strong>{product.installerName}</strong>.</li>
-              <li>Abra o aplicativo e vá até a tela de ativação.</li>
-              <li>Informe o e-mail da sua conta e a chave exibida em <Link href="/pt/dashboard">Minha conta</Link>.</li>
-            </ol>
+            {product.server ? (
+              <ol className="mini-steps">
+                <li>Ative a licença com o seu cupom. Ela aparece em <Link href="/pt/dashboard">Minha conta</Link>.</li>
+                <li>Baixe e execute o <strong>{product.installerName}</strong>.</li>
+                <li>Ao abrir o programa, confirme o acesso no site com a sua conta. Não há chave para digitar.</li>
+              </ol>
+            ) : (
+              <ol className="mini-steps">
+                <li>Baixe e execute o <strong>{product.installerName}</strong>.</li>
+                <li>Abra o aplicativo e vá até a tela de ativação.</li>
+                <li>Informe o e-mail da sua conta e a chave exibida em <Link href="/pt/dashboard">Minha conta</Link>.</li>
+              </ol>
+            )}
             <p className="muted small">Aplicativo para Windows. A ativação exige conexão com a internet.</p>
           </div>
         </div>
