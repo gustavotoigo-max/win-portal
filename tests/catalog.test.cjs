@@ -191,16 +191,98 @@ test("emissão manual respeita produto, computadores e prazo; rejeita produto in
   assert.equal(issued.length, count);
 });
 
-test("COMPREAQUI vale 100% em todos os produtos, sem depender do banco", async () => {
-  const coupons = loadModule("lib/coupons.js", {
-    "@/lib/neon/database": { query: async () => [], queryOne: async () => null }
-  });
+const couponRows = {
+  GRATIS100: { id: "c100", code: "GRATIS100", percent_off: 100, product_id: null, license_days: 30, max_machines: 2 },
+  METADE50: { id: "c50", code: "METADE50", percent_off: 50, product_id: null, license_days: null, max_machines: 1 }
+};
+
+// Banco simulado: só conhece os cupons acima (nada de cupom fixo no código).
+function couponDatabase() {
+  return {
+    query: async () => [],
+    queryOne: async (sql, params) => {
+      if (sql.includes("from public.coupon_redemptions where")) return null;
+      return couponRows[params[0]] || null;
+    }
+  };
+}
+
+test("só cupom cadastrado no banco vale: não existe cupom fixo no código", async () => {
+  const coupons = loadModule("lib/coupons.js", { "@/lib/neon/database": couponDatabase() });
   const { products } = loadModule("lib/products.js");
   for (const product of products) {
-    const coupon = await coupons.findCoupon(" compreaqui ", product.id);
-    assert.ok(coupon?.builtin, product.id);
-    const quote = coupons.quoteOrder({ ...product, price: product.price || 500 }, coupon);
-    assert.equal(quote.total, 0, product.id);
+    assert.equal(await coupons.findCoupon("COMPREAQUI", product.id), null, product.id);
+    const free = await coupons.findCoupon(" gratis100 ", product.id);
+    assert.equal(coupons.quoteOrder({ ...product, price: product.price || 500 }, free).total, 0, product.id);
+    const half = await coupons.findCoupon("METADE50", product.id);
+    assert.equal(coupons.quoteOrder({ price: 500 }, half).total, 25000);
   }
-  assert.equal(await coupons.findCoupon("INVALIDO", "image-analyzer"), null);
+  assert.equal(await coupons.findCoupon("", "image-analyzer"), null);
+});
+
+test("compra emite licença só com cupom cadastrado que zere o total", async () => {
+  const issued = [];
+  const { POST } = loadModule("app/api/compra/route.js", {
+    "@/lib/neon/database": { ...couponDatabase(), isDatabaseConfigured: () => true },
+    "@/lib/session": { getCurrentUser: async () => ({ id: "u1", email: "Cliente@Example.com" }), ensureProfile: async () => {} },
+    "@/lib/prices": { getPricedProduct: async (product) => product && { ...product, price: product.price || 500 } },
+    "@/lib/product-pages": { getProductPage: () => ({ downloadUrl: "/api/download/x" }) },
+    "@/lib/licenses/issue": {
+      issueLicense: async (input) => {
+        issued.push(input);
+        return { order: { order_number: "PED-1" }, license: { id: "l1" }, licenseKey: "WIN-TESTE" };
+      },
+      recordLicenseEvent: async () => {}
+    },
+    "@/lib/email/license-email-template": { buildLicenseEmail: () => ({ subject: "s", html: "h" }) },
+    "@/lib/email/send-email": { sendEmail: async () => ({ ok: true }) }
+  });
+  const buy = (coupon) => POST(new Request("https://example.com/api/compra", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ productId: "image-analyzer", coupon })
+  }));
+
+  assert.equal((await buy("")).status, 400);
+  assert.equal((await buy("COMPREAQUI")).status, 400);
+  assert.equal((await buy("METADE50")).status, 402);
+  assert.equal(issued.length, 0);
+
+  const response = await buy("gratis100");
+  assert.equal(response.status, 200);
+  assert.equal(issued.length, 1);
+  assert.equal(issued[0].order.couponCode, "GRATIS100");
+  assert.equal(issued[0].order.amount, 0);
+  assert.equal(issued[0].maxMachines, 2);
+  assert.ok(issued[0].expiresAt);
+});
+
+test("rotas de pagamento online ficam desligadas: não emitem licença sem cupom", async () => {
+  delete process.env.PAGAMENTO_ONLINE_ATIVO;
+  const stripe = { "@/lib/stripe": { getStripe: () => { throw new Error("não deveria chamar o Stripe"); } } };
+  for (const file of ["app/api/checkout/route.js", "app/api/stripe/webhook/route.js"]) {
+    const { POST } = loadModule(file, { ...stripe, "@/lib/neon/database": { queryOne: async () => { throw new Error("sem banco"); } } });
+    const response = await POST(new Request("https://example.com/x", { method: "POST", body: "" }));
+    assert.equal(response.status, 410, file);
+  }
+});
+
+test("ADM edita cupom sem deixar o limite abaixo dos usos já feitos", async () => {
+  const updates = [];
+  const { PATCH } = loadModule("app/api/admin/coupons/route.js", {
+    "@/lib/admin-auth": { getAdminContext: async () => ({ isAuthenticated: true, isAdmin: true }) },
+    "@/lib/neon/database": {
+      queryOne: async (sql) => (sql.includes("select uses") ? { uses: 3 } : { id: "c1" }),
+      query: async (sql, params) => { updates.push(params); return []; }
+    }
+  });
+  const edit = (changes) => PATCH(new Request("https://example.com/api/admin/coupons", {
+    method: "PATCH", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ id: "c1", edit: { percentOff: 100, maxMachines: 1, ...changes } })
+  }));
+  assert.equal((await edit({ maxUses: 2 })).status, 400);
+  assert.equal((await edit({ percentOff: 0 })).status, 400);
+  assert.equal((await edit({ validUntil: "2000-01-01" })).status, 400);
+  assert.equal(updates.length, 0);
+  assert.equal((await edit({ maxUses: 10, licenseDays: 15, note: "testadores" })).status, 200);
+  assert.deepEqual(updates[0], ["c1", 100, null, 10, 15, 1, "testadores"]);
 });

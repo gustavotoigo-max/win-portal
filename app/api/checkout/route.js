@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 
 export async function POST(request) {
+  // Enquanto o pagamento online não estiver pronto, a licença só sai por cupom cadastrado no ADM
+  // (/api/compra). Esta rota fica desligada para não emitir licença por outro caminho.
+  if (process.env.PAGAMENTO_ONLINE_ATIVO !== "1") {
+    return NextResponse.json({ error: "Pagamento online desativado. A licença é obtida com cupom." }, { status: 410 });
+  }
+
   try {
     const form = await request.formData();
     const locale = form.get("locale") || "pt";

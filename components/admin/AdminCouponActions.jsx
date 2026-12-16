@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function AdminCouponActions({ id, active, used }) {
+export default function AdminCouponActions({ id, active, used, editing = false, onEdit }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -23,6 +23,11 @@ export default function AdminCouponActions({ id, active, used }) {
 
   return (
     <div className="row-actions">
+      {onEdit && (
+        <button className="btn btn-ghost btn-sm" type="button" disabled={busy} onClick={onEdit}>
+          {editing ? "Cancelar" : "Editar"}
+        </button>
+      )}
       <button className="btn btn-ghost btn-sm" type="button" disabled={busy} onClick={() => call("PATCH", { id, active: !active })}>
         {active ? "Desativar" : "Ativar"}
       </button>

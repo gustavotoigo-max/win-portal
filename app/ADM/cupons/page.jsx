@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import AdminCouponActions from "@/components/admin/AdminCouponActions";
 import AdminCouponForm from "@/components/admin/AdminCouponForm";
+import AdminCouponRow from "@/components/admin/AdminCouponRow";
 import PageShell from "@/components/site/PageShell";
 import { getAdminContext } from "@/lib/admin-auth";
 import { isDatabaseConfigured, query } from "@/lib/neon/database";
@@ -17,11 +17,39 @@ function fmt(value) {
   return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(value));
 }
 
+// AAAA-MM-DD no horário de Brasília (valor do campo de data na edição)
+function dateInput(value) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(value));
+}
+
 function situation(c) {
   if (!c.active) return ["Desativado", "status-revoked"];
   if (c.valid_until && new Date(c.valid_until) < new Date()) return ["Vencido", "status-expired"];
   if (c.max_uses && c.uses >= c.max_uses) return ["Esgotado", "status-expired"];
   return ["Válido", "status-active"];
+}
+
+// Só dados simples e textos já formatados vão para o componente da linha.
+function rowData(c) {
+  const [statusText, statusClass] = situation(c);
+  return {
+    id: c.id,
+    code: c.code,
+    note: c.note,
+    percentOff: c.percent_off,
+    productLabel: c.product_id ? productNames.get(c.product_id) || c.product_id : "Todos",
+    validUntilText: c.valid_until ? fmt(c.valid_until) : "Sem prazo",
+    validUntilDate: dateInput(c.valid_until),
+    uses: c.uses,
+    maxUses: c.max_uses,
+    licenseDays: c.license_days,
+    maxMachines: c.max_machines,
+    active: c.active,
+    statusText,
+    statusClass,
+    redemptions: c.redemptions.map((r) => ({ email: r.email, at: fmt(r.at) }))
+  };
 }
 
 async function load() {
@@ -52,7 +80,7 @@ export default async function AdminCouponsPage() {
           <div>
             <span className="eyebrow">Administração</span>
             <h1 className="page-title">Cupons</h1>
-            <p className="muted">A pessoa cria a conta, aplica o cupom na compra e a licença é ativada na hora.</p>
+            <p className="muted">O download é livre, mas o programa só funciona com licença, e a licença só sai com um cupom cadastrado aqui. A pessoa cria a conta, aplica o cupom e a licença é ativada na hora.</p>
           </div>
           <div className="hero-actions">
             <Link className="btn btn-ghost" href="/ADM">Licenças</Link>
@@ -85,31 +113,7 @@ export default async function AdminCouponsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {coupons.map((c) => {
-                        const [text, cls] = situation(c);
-                        return (
-                          <tr key={c.id}>
-                            <td className="mono">{c.code}{c.note ? <small className="muted block">{c.note}</small> : null}</td>
-                            <td>{c.percent_off}%</td>
-                            <td>{c.product_id ? productNames.get(c.product_id) || c.product_id : "Todos"}</td>
-                            <td>{c.valid_until ? fmt(c.valid_until) : "Sem prazo"}</td>
-                            <td>{c.uses}{c.max_uses ? ` de ${c.max_uses}` : ""}</td>
-                            <td>{c.license_days ? `${c.license_days} dias` : "Sem prazo"} · {c.max_machines} PC</td>
-                            <td><span className={`status ${cls}`}>{text}</span></td>
-                            <td>
-                              {c.redemptions.length === 0 ? "-" : (
-                                <details>
-                                  <summary>{c.redemptions.length} conta(s)</summary>
-                                  <ul className="plain-list">
-                                    {c.redemptions.map((r) => <li key={r.email + r.at}>{r.email} <small className="muted">{fmt(r.at)}</small></li>)}
-                                  </ul>
-                                </details>
-                              )}
-                            </td>
-                            <td><AdminCouponActions id={c.id} active={c.active} used={c.uses > 0} /></td>
-                          </tr>
-                        );
-                      })}
+                      {coupons.map((c) => <AdminCouponRow key={c.id} coupon={rowData(c)} />)}
                     </tbody>
                   </table>
                 </div>

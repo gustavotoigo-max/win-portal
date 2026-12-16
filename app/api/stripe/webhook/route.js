@@ -9,6 +9,12 @@ function licenseKey() {
 }
 
 export async function POST(request) {
+  // Enquanto o pagamento online não estiver pronto, a licença só sai por cupom cadastrado no ADM
+  // (/api/compra). Esta rota fica desligada para não emitir licença por outro caminho.
+  if (process.env.PAGAMENTO_ONLINE_ATIVO !== "1") {
+    return NextResponse.json({ error: "Pagamento online desativado. A licença é obtida com cupom." }, { status: 410 });
+  }
+
   const stripe = getStripe();
   const signature = request.headers.get("stripe-signature");
   const body = await request.text();
