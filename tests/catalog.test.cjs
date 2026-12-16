@@ -115,7 +115,7 @@ test("os seis softwares padronizados recebem atualização pelo site", () => {
     assert.equal(app?.tagPrefix, `${id}-v`, id);
   }
   assert.equal(getUpdatableApp("NexoDVR").installerOnly, true);
-  assert.ok(!getUpdatableApp("HexCompare").installerOnly);
+  assert.ok(!getUpdatableApp("ImageAnalyzer").installerOnly);
   const sql = fs.readFileSync(path.join(root, "neon/migrations/20261216_softwares_padronizados.sql"), "utf8");
   for (const [id] of padronizados) assert.ok(sql.includes(`('${id}',`), id);
 });
@@ -336,7 +336,7 @@ test("programa em pasta recebe manifesto só com o instalador", async () => {
   assert.equal(pasta.manifest.latest.version, "1.0.1");
   assert.equal(pasta.manifest.latest.portable, null);
   assert.equal(pasta.manifest.latest.installer.name, "NexoDVR-Setup.exe");
-  const avulso = await buildUpdateManifest(getUpdatableApp("HexCompare"));
-  assert.deepEqual(pedidos, ["HexCompare.exe", "HexCompare-Setup.exe"]);
-  assert.equal(avulso.manifest.latest.portable.name, "HexCompare.exe");
+  const avulso = await buildUpdateManifest(getUpdatableApp("ImageAnalyzer"));
+  assert.deepEqual(pedidos, ["ImageAnalyzer.exe", "ImageAnalyzer-Setup.exe"]);
+  assert.equal(avulso.manifest.latest.portable.name, "ImageAnalyzer.exe");
 });
