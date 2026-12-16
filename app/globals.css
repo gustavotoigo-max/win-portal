@@ -3159,6 +3159,8 @@ select:focus {
 .coupon-create-form .coupon-note { grid-column: span 3; }
 .coupon-create-form .btn { height: 46px; }
 .coupon-create-form .form-message { grid-column: 1 / -1; }
+.coupon-create-form .coupon-hint { grid-column: 1 / -1; margin: 0; }
+.coupon-edit-row > td { background: var(--surface-2, transparent); padding: 16px; }
 .input-with-button { display: flex; gap: 8px; }
 .input-with-button input { flex: 1; min-width: 0; }
 .row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }

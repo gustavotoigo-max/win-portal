@@ -15,8 +15,10 @@ export default function AdminCouponForm() {
 
   function randomCode() {
     const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const part = () => Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join("");
-    setForm({ ...form, code: `TESTE-${part()}` });
+    // 8 caracteres aleatórios (32^8 combinações): difícil de adivinhar por tentativa
+    const random = crypto.getRandomValues(new Uint32Array(8));
+    const part = (from) => Array.from(random.slice(from, from + 4), (n) => abc[n % abc.length]).join("");
+    setForm({ ...form, code: `TESTE-${part(0)}${part(4)}` });
   }
 
   async function submit(event) {
@@ -49,7 +51,7 @@ export default function AdminCouponForm() {
       <div>
         <label htmlFor="cp-code">Código</label>
         <div className="input-with-button">
-          <input id="cp-code" value={form.code} onChange={set("code")} placeholder="TESTE-AB12" required />
+          <input id="cp-code" value={form.code} onChange={set("code")} placeholder="TESTE-AB12CD34" required />
           <button className="btn btn-ghost btn-sm" type="button" onClick={randomCode}>Gerar</button>
         </div>
       </div>
@@ -84,6 +86,12 @@ export default function AdminCouponForm() {
         <label htmlFor="cp-note">Anotação</label>
         <input id="cp-note" value={form.note} onChange={set("note")} placeholder="ex.: testadores de novembro" maxLength={200} />
       </div>
+      {Number(form.percentOff) < 100 && (
+        <p className="hint coupon-hint">
+          Enquanto o pagamento online não estiver ativo, só cupons de 100% liberam a licença. Um cupom com desconto menor já pode
+          ser cadastrado e passa a valer quando o pagamento for ligado.
+        </p>
+      )}
       <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Criando..." : "Criar cupom"}</button>
       {message && <p className={`form-message ${message.type}`}>{message.text}</p>}
     </form>
