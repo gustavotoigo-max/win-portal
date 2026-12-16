@@ -114,6 +114,8 @@ test("os seis softwares padronizados recebem atualização pelo site", () => {
     const app = getUpdatableApp(asset.replace(/\.exe$/, ""));
     assert.equal(app?.tagPrefix, `${id}-v`, id);
   }
+  assert.equal(getUpdatableApp("NexoDVR").installerOnly, true);
+  assert.ok(!getUpdatableApp("HexCompare").installerOnly);
   const sql = fs.readFileSync(path.join(root, "neon/migrations/20261216_softwares_padronizados.sql"), "utf8");
   for (const [id] of padronizados) assert.ok(sql.includes(`('${id}',`), id);
 });
@@ -315,4 +317,26 @@ test("ADM edita cupom sem deixar o limite abaixo dos usos já feitos", async () 
   assert.equal(updates.length, 0);
   assert.equal((await edit({ maxUses: 10, licenseDays: 15, note: "testadores" })).status, 200);
   assert.deepEqual(updates[0], ["c1", 100, null, 10, 15, 1, "testadores"]);
+});
+
+test("programa em pasta recebe manifesto só com o instalador", async () => {
+  const asset = (name) => ({ name, browser_download_url: `https://example.com/${name}`, size: 10, digest: `sha256:${"a".repeat(64)}` });
+  let pedidos;
+  const { buildUpdateManifest, getUpdatableApp } = loadModule("lib/app-updates.js", {
+    "@/lib/license-crypto": { canonicalJson: (v) => JSON.stringify(v), signLicensePayload: () => "assinatura" },
+    "@/lib/github-releases": {
+      findLatestRelease: async (_prefixo, nomes) => {
+        pedidos = nomes;
+        return { version: "1.0.1", publishedAt: null, releaseUrl: "https://n", assets: Object.fromEntries(nomes.map((n) => [n, asset(n)])) };
+      }
+    }
+  });
+  const pasta = await buildUpdateManifest(getUpdatableApp("NexoDVR"));
+  assert.deepEqual(pedidos, ["NexoDVR-Setup.exe"]);
+  assert.equal(pasta.manifest.latest.version, "1.0.1");
+  assert.equal(pasta.manifest.latest.portable, null);
+  assert.equal(pasta.manifest.latest.installer.name, "NexoDVR-Setup.exe");
+  const avulso = await buildUpdateManifest(getUpdatableApp("HexCompare"));
+  assert.deepEqual(pedidos, ["HexCompare.exe", "HexCompare-Setup.exe"]);
+  assert.equal(avulso.manifest.latest.portable.name, "HexCompare.exe");
 });

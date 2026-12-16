@@ -33,15 +33,15 @@ tag mais recente do produto e exige o asset com o nome exato da tabela abaixo.
 | MDB Integrity | `mdb-integrity-vX.Y.Z` | `MDBIntegrity.exe` |
 | Empty Folder Cleaner | `empty-folder-cleaner-vX.Y.Z` | `EmptyFolders.exe` |
 | Solucao Completa | `complete-solution-vX.Y.Z` | `OfficeCleaner.exe` |
-| NexoDVR | `nexodvr-vX.Y.Z` | `NexoDVR-Setup.exe` e `NexoDVR.exe` |
+| NexoDVR | `nexodvr-vX.Y.Z` | `NexoDVR-Setup.exe` (programa em pasta: só instalador) |
 | NexoVideo | `nexovideo-vX.Y.Z` | `NexoVideo-Setup.exe` e `NexoVideo.exe` |
 | SuperCopy | `supercopy-vX.Y.Z` | `SuperCopy-Setup.exe` e `SuperCopy.exe` |
 | HexCompare | `hexcompare-vX.Y.Z` | `HexCompare-Setup.exe` e `HexCompare.exe` |
-| Gerador de Listagem | `gerador-de-listagem-vX.Y.Z` | `GeradorListagem-Setup.exe` e `GeradorListagem.exe` |
-| DriveFlow | `driveflow-vX.Y.Z` | `DriveFlow-Setup.exe` e `DriveFlow.exe` |
+| Gerador de Listagem | `gerador-de-listagem-vX.Y.Z` | `GeradorListagem-Setup.exe` (programa em pasta: só instalador) |
+| DriveFlow | `driveflow-vX.Y.Z` | `DriveFlow-Setup.exe` (programa em pasta: só instalador) |
 
 Os seis últimos são publicados só na marca Nexotool (a versão Datarestore de cada um
-atualiza pelo próprio repositório). A atualização automática exige os dois arquivos.
+atualiza pelo próprio repositório). A atualização automática exige os dois arquivos, exceto nos programas em pasta, que só têm instalador.
 
 ## Primeiro uso
 
