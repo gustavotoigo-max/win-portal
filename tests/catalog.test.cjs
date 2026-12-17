@@ -49,10 +49,24 @@ const legacy = [
   ["complete-solution", "SOLUCAOCOMPLETA", "SolucaoCompleta.exe"]
 ];
 
+// Softwares padronizados (16/12/2026): licença pela conta do site, página genérica com tela do programa.
+const padronizados = [
+  ["nexodvr", "NexoDVR.exe"], ["nexovideo", "NexoVideo.exe"], ["supercopy", "SuperCopy.exe"],
+  ["hexcompare", "HexCompare.exe"], ["gerador-de-listagem", "GeradorListagem.exe"], ["driveflow", "DriveFlow.exe"]
+];
+
 test("catálogo preserva os contratos dos dez softwares e os dois produtos atuais", () => {
   const { products, getProductOrNull, getProductBySoftware, productPath } = loadModule("lib/products.js");
-  assert.equal(products.length, 12);
-  assert.equal(new Set(products.map((product) => product.id)).size, 12);
+  assert.equal(products.length, 18);
+  assert.equal(new Set(products.map((product) => product.id)).size, 18);
+  assert.equal(new Set(products.map((product) => product.orderPrefix)).size, 18);
+  for (const [id, asset] of padronizados) {
+    const product = getProductOrNull(id);
+    assert.equal(product.server, true, id);
+    assert.equal(product.releaseAsset, asset);
+    assert.equal(productPath(id), `/pt/solucoes/${id}`);
+    assert.equal(getProductBySoftware(asset.replace(/\.exe$/, ""))?.id, id);
+  }
   for (const [id, prefix, asset] of legacy) {
     const product = getProductOrNull(id);
     assert.equal(product.orderPrefix, prefix);
@@ -75,7 +89,7 @@ test("todas as páginas têm conteúdo, ícone e uma categoria acessível", () =
   const { getAllProductPages, getProductPagesByCategory } = loadModule("lib/product-pages.js");
   const pages = getAllProductPages();
   const groups = getProductPagesByCategory();
-  assert.equal(pages.length, 12);
+  assert.equal(pages.length, 18);
   assert.equal(groups.length, 4);
   assert.equal(groups.flatMap((group) => group.products).length, pages.length);
   for (const page of pages) {
@@ -86,6 +100,24 @@ test("todas as páginas têm conteúdo, ícone e uma categoria acessível", () =
     if (!page.server) assert.ok(page.included.some((item) => item.includes("e-mail e chave")));
     else assert.ok(page.included.every((item) => !item.includes("e-mail e chave")));
   }
+  for (const [id] of padronizados) {
+    const page = pages.find((item) => item.id === id);
+    assert.ok(page.screenshot && fs.existsSync(path.join(root, "public", page.screenshot)), id);
+  }
+});
+
+test("os seis softwares padronizados recebem atualização pelo site", () => {
+  const { getUpdatableApp } = loadModule("lib/app-updates.js", {
+    "@/lib/license-crypto": {}, "@/lib/github-releases": {}
+  });
+  for (const [id, asset] of padronizados) {
+    const app = getUpdatableApp(asset.replace(/\.exe$/, ""));
+    assert.equal(app?.tagPrefix, `${id}-v`, id);
+  }
+  assert.equal(getUpdatableApp("NexoDVR").installerOnly, true);
+  assert.ok(!getUpdatableApp("ImageAnalyzer").installerOnly);
+  const sql = fs.readFileSync(path.join(root, "neon/migrations/20261216_softwares_padronizados.sql"), "utf8");
+  for (const [id] of padronizados) assert.ok(sql.includes(`('${id}',`), id);
 });
 
 test("vitrine, páginas, compra e ADM compartilham o preço salvo", async () => {
@@ -103,21 +135,21 @@ test("vitrine, páginas, compra e ADM compartilham o preço salvo", async () => 
   assert.equal(card.price, page.price);
   assert.equal(catalog.find((product) => product.id === page.id).priceCents, 45678);
   assert.equal((await prices.getPricedProduct({ id: page.id })).price, page.price);
-  assert.equal(catalog.length, 12);
+  assert.equal(catalog.length, 18);
   // sem valor no banco: preço padrão do catálogo; FbRecovery sem preço padrão continua "sem preço"
   assert.equal(catalog.find((product) => product.id === "pdf-analyzer").priceCents, 35000);
   assert.equal((await prices.getPricedProductPage("pdf-analyzer")).price, 350);
   assert.equal(catalog.find((product) => product.id === "fbrecovery").priceCents, null);
 });
 
-test("ADM oferece os 12 produtos, limite de computadores e validade", () => {
+test("ADM oferece todos os produtos, limite de computadores e validade", () => {
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
   const { default: Form } = loadModule("components/admin/AdminCreateLicenseForm.jsx", {
     "next/navigation": { useRouter: () => ({ refresh() {} }) }
   });
   const html = renderToStaticMarkup(React.createElement(Form));
-  for (const id of [...legacy.map(([id]) => id), "fbrecovery", "sqlrecovery"]) {
+  for (const id of [...legacy.map(([id]) => id), "fbrecovery", "sqlrecovery", ...padronizados.map(([id]) => id)]) {
     assert.ok(html.includes(`value="${id}"`), id);
   }
   for (const id of ["license-machines", "license-validity-amount", "license-validity-unit"]) {
@@ -128,7 +160,7 @@ test("ADM oferece os 12 produtos, limite de computadores e validade", () => {
 test("e-mails orientam chave nos softwares antigos e navegador nos atuais", () => {
   const { purchaseEmail } = loadModule("lib/email/templates.js");
   const { getProductPage } = loadModule("lib/product-pages.js");
-  for (const id of [...legacy.map(([id]) => id), "fbrecovery", "sqlrecovery"]) {
+  for (const id of [...legacy.map(([id]) => id), "fbrecovery", "sqlrecovery", ...padronizados.map(([id]) => id)]) {
     const product = getProductPage(id);
     const email = purchaseEmail({
       base: "https://example.com", email: "cliente@example.com", orderNumber: "TESTE",
@@ -285,4 +317,26 @@ test("ADM edita cupom sem deixar o limite abaixo dos usos já feitos", async () 
   assert.equal(updates.length, 0);
   assert.equal((await edit({ maxUses: 10, licenseDays: 15, note: "testadores" })).status, 200);
   assert.deepEqual(updates[0], ["c1", 100, null, 10, 15, 1, "testadores"]);
+});
+
+test("programa em pasta recebe manifesto só com o instalador", async () => {
+  const asset = (name) => ({ name, browser_download_url: `https://example.com/${name}`, size: 10, digest: `sha256:${"a".repeat(64)}` });
+  let pedidos;
+  const { buildUpdateManifest, getUpdatableApp } = loadModule("lib/app-updates.js", {
+    "@/lib/license-crypto": { canonicalJson: (v) => JSON.stringify(v), signLicensePayload: () => "assinatura" },
+    "@/lib/github-releases": {
+      findLatestRelease: async (_prefixo, nomes) => {
+        pedidos = nomes;
+        return { version: "1.0.1", publishedAt: null, releaseUrl: "https://n", assets: Object.fromEntries(nomes.map((n) => [n, asset(n)])) };
+      }
+    }
+  });
+  const pasta = await buildUpdateManifest(getUpdatableApp("NexoDVR"));
+  assert.deepEqual(pedidos, ["NexoDVR-Setup.exe"]);
+  assert.equal(pasta.manifest.latest.version, "1.0.1");
+  assert.equal(pasta.manifest.latest.portable, null);
+  assert.equal(pasta.manifest.latest.installer.name, "NexoDVR-Setup.exe");
+  const avulso = await buildUpdateManifest(getUpdatableApp("ImageAnalyzer"));
+  assert.deepEqual(pedidos, ["ImageAnalyzer.exe", "ImageAnalyzer-Setup.exe"]);
+  assert.equal(avulso.manifest.latest.portable.name, "ImageAnalyzer.exe");
 });
