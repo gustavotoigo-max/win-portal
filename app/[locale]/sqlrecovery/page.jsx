@@ -16,17 +16,17 @@ export const metadata = {
 const steps = [
   ["Crie sua conta e ative a licença", "Cadastre-se no site e conclua a compra com o seu cupom. A licença aparece em Minha conta."],
   ["Baixe e instale", "O instalador baixa direto desta página. Windows 10 ou 11, 64 bits. Não é preciso ter o SQL Server instalado."],
-  ["Entre pelo navegador", "Ao abrir o programa, confirme o acesso no site com a sua conta. Não há chave para digitar."],
+  ["Ative com e-mail e chave", "Ao abrir o programa pela primeira vez, informe o e-mail da sua conta e a chave que aparece em Minha conta."],
   ["Adicione os arquivos e recupere", "Escolha o .mdf e os .ndf, e também os backups e o log, se tiver. Você recebe as tabelas, o banco recuperado e o laudo na pasta que escolher."]
 ];
 
 const faq = [
   ["Os arquivos originais são alterados?", "Nunca. O programa só lê os arquivos; o resultado é sempre gravado à parte, na pasta que você escolher."],
-  ["Meus arquivos ficam guardados em algum lugar?", "Não. Os arquivos são enviados ao servidor apenas para a análise e a recuperação, em um ambiente isolado e sem acesso à internet, e são apagados depois que o resultado é baixado. Resultado não baixado é apagado em até 2 horas."],
-  ["Preciso de internet?", "Sim. A análise e a recuperação rodam no servidor, então a conexão precisa ficar ativa enquanto os arquivos são enviados e o resultado é baixado."],
+  ["Meus arquivos saem do meu computador?", "Não. A análise e a recuperação rodam no seu computador, numa cópia temporária dos arquivos que é apagada no fim."],
+  ["Preciso de internet?", "Só para ativar a licença e para o programa conferi-la de vez em quando. Sem internet, ele continua liberado por até 30 dias."],
   ["Quais versões do SQL Server?", "Bancos das versões 2017, 2019, 2022 e 2025, testados em cada uma delas. O programa identifica a versão sozinho. As versões 2014 e 2016 ainda não foram validadas."],
   ["Preciso ter backup?", "Não é obrigatório: sem backup, o programa exporta o que ainda pode ser lido. Com um backup, uma cópia antiga ou o log, ele consegue recuperar as páginas atingidas. Backup comprimido ou criptografado não pode ser aproveitado."],
-  ["Qual o tamanho máximo?", "O caso inteiro, depois de comprimido pelo programa, pode ter até 20 GB."],
+  ["Qual o tamanho máximo?", "Não há limite fixo: o programa confere antes se há espaço em disco (cerca de três vezes o tamanho dos arquivos do caso)."],
   ["O banco volta exatamente como era?", "Depende do dano e do que você tiver de backup e log. O laudo diz o que voltou idêntico ao original, o que pode estar desatualizado e o que não foi possível recuperar. Páginas que podem estar desatualizadas só entram se você marcar essa opção."],
   ["Posso usar em outro computador?", "Cada licença vale para 1 computador por vez. Em Minha conta você libera o computador antigo para usar em outro."]
 ];

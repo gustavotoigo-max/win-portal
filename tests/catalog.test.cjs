@@ -78,7 +78,7 @@ test("catálogo preserva os contratos dos dez softwares e os dois produtos atuai
     }
   }
   for (const id of ["fbrecovery", "sqlrecovery"]) {
-    assert.equal(getProductOrNull(id).server, true);
+    assert.ok(!getProductOrNull(id).server, id);
     assert.equal(productPath(id), `/pt/${id}`);
   }
   assert.equal(getProductOrNull("inexistente"), null);
