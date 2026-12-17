@@ -3208,3 +3208,16 @@ select:focus {
 .price-row .form-message { grid-column: 1 / -1; margin: 0; }
 .status-pending { background: #fef3c7; color: #92400e; }
 @media (max-width: 700px) { .price-row { grid-template-columns: 1fr; } }
+
+/* Minha conta: licença antiga sem a chave legível ("Gerar chave") */
+.new-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.new-key p {
+  flex-basis: 100%;
+  margin: 0;
+}
