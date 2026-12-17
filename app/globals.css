@@ -3221,3 +3221,10 @@ select:focus {
   flex-basis: 100%;
   margin: 0;
 }
+
+/* Minha conta: botões do topo (Administração só para admins) */
+.account-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

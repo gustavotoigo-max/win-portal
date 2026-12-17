@@ -5,6 +5,7 @@ import Icon from "@/components/site/Icon";
 import PageShell from "@/components/site/PageShell";
 import ThemeSwitcher from "@/components/site/ThemeSwitcher";
 import { getCustomerLicenses, getCustomerOrders } from "@/lib/account";
+import { getAdminContext } from "@/lib/admin-auth";
 import { isDatabaseConfigured } from "@/lib/neon/database";
 import { getCurrentUser } from "@/lib/session";
 
@@ -27,6 +28,7 @@ export default async function DashboardPage() {
     : [[], []];
   const activeCount = licenses.filter((license) => license.status === "active").length;
   const machineCount = licenses.reduce((sum, license) => sum + license.activeMachines, 0);
+  const { isAdmin } = await getAdminContext();
   const firstName = user.name && user.name !== user.email ? user.name.split(" ")[0] : null;
 
   return (
@@ -38,7 +40,10 @@ export default async function DashboardPage() {
             <h1 className="page-title">{firstName ? `Olá, ${firstName}` : "Suas licenças"}</h1>
             <p className="muted">Conectado como {user.email}</p>
           </div>
-          <Link className="btn btn-primary" href="/pt/solucoes"><Icon name="cart" size={18} /> Ver todos os produtos</Link>
+          <div className="account-head-actions">
+            {isAdmin && <Link className="btn btn-ghost" href="/ADM">Administração</Link>}
+            <Link className="btn btn-primary" href="/pt/solucoes"><Icon name="cart" size={18} /> Ver todos os produtos</Link>
+          </div>
         </header>
 
         <div className="stat-row">
