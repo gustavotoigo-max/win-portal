@@ -16,14 +16,14 @@ export const metadata = {
 const steps = [
   ["Crie sua conta e ative a licença", "Cadastre-se no site e conclua a compra com o seu cupom. A licença aparece em Minha conta."],
   ["Baixe e instale", "O instalador baixa direto desta página. Windows 10 ou 11, 64 bits."],
-  ["Entre pelo navegador", "Ao abrir o programa, confirme o acesso no site com a sua conta. Não há chave para digitar."],
+  ["Ative com e-mail e chave", "Ao abrir o programa pela primeira vez, informe o e-mail da sua conta e a chave que aparece em Minha conta."],
   ["Abra o banco e recupere", "Escolha o arquivo .fdb. Em minutos você vê o diagnóstico e recebe o banco novo e o relatório na pasta que escolher."]
 ];
 
 const faq = [
   ["O arquivo original é alterado?", "Nunca. O programa só lê o arquivo; o banco recuperado é sempre um arquivo novo."],
-  ["Meus arquivos ficam guardados em algum lugar?", "Não. O banco é usado apenas durante a análise e a recuperação e é apagado assim que o resultado é baixado."],
-  ["Preciso de internet?", "Sim. O programa confere a licença e faz a análise e a recuperação com a conexão ativa."],
+  ["Meus arquivos saem do meu computador?", "Não. A análise e a recuperação rodam no seu computador; o banco não é enviado para lugar nenhum."],
+  ["Preciso de internet?", "Só para ativar a licença e para o programa conferi-la de vez em quando. Sem internet, ele continua liberado por até 30 dias."],
   ["Quais versões do Firebird?", "Todas as versões em uso: do Firebird 1.5 ao 5.0. O programa identifica a versão sozinho."],
   ["Quanto tempo leva?", "A análise sai em minutos. A recuperação depende do tamanho do banco, e você acompanha o andamento na tela."],
   ["Posso usar em outro computador?", "Cada licença vale para 1 computador por vez. Em Minha conta você libera o computador antigo para usar em outro."]

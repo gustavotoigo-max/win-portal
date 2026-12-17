@@ -120,7 +120,7 @@ export default async function DashboardPage() {
           <Icon name="support" />
           <div>
             <strong>Como ativar</strong>
-            <span>Use o e-mail <strong>{user.email}</strong> e a chave da licença no aplicativo. No FbRecovery e no Nexo SQL Recovery, entre pelo navegador. Para trocar de computador, libere o antigo acima.</span>
+            <span>Use o e-mail <strong>{user.email}</strong> e a chave da licença no aplicativo. Para trocar de computador, libere o antigo acima.</span>
           </div>
         </section>
       </div>

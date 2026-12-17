@@ -15,17 +15,17 @@ const highlights = [
 const steps = [
   ["Crie sua conta", "Cadastre-se com e-mail ou com a sua conta Google."],
   ["Ative a licença", "Conclua a compra com o seu cupom. A licença aparece em Minha conta."],
-  ["Baixe e ative", "Instale o software. Use a chave em Minha conta ou entre pelo navegador, conforme o produto."],
+  ["Baixe e ative", "Instale o software e ative com o e-mail da sua conta e a chave que aparece em Minha conta."],
   ["Comece a usar", "Abra o programa e execute a tarefa que você precisa."]
 ];
 
 const faq = [
-  ["Como ativo os outros softwares?", "Nos programas com chave, informe o e-mail da sua conta e a chave disponível em Minha conta. FbRecovery e Nexo SQL Recovery entram pelo navegador."],
-  ["Como ativo o FbRecovery?", "Abra o programa e clique para entrar: o navegador abre o site e você confirma com a sua conta. Não há chave para digitar."],
+  ["Como ativo os softwares?", "Ao abrir o programa pela primeira vez, informe o e-mail da sua conta e a chave disponível em Minha conta."],
+  ["Como ativo o FbRecovery?", "Do mesmo jeito: e-mail da sua conta e a chave do FbRecovery, que aparece em Minha conta."],
   ["O arquivo original é alterado?", "Nunca. O banco recuperado é sempre um arquivo novo, na pasta que você escolher."],
-  ["Meus arquivos ficam guardados?", "Não. O banco é usado apenas durante a análise e a recuperação e é apagado assim que o resultado é baixado."],
-  ["Troquei de computador. E agora?", "Em Minha conta, libere o computador antigo e entre no novo. Cada licença vale para 1 computador por vez."],
-  ["Preciso de internet?", "Sim, o programa trabalha conectado: confere a licença e faz a análise e a recuperação com a conexão ativa."]
+  ["Meus arquivos ficam guardados?", "Não. A análise e a recuperação rodam no seu computador; o banco não é enviado para lugar nenhum."],
+  ["Troquei de computador. E agora?", "Em Minha conta, libere o computador antigo e ative no novo. Cada licença vale para 1 computador por vez."],
+  ["Preciso de internet?", "Só para ativar e para o programa conferir a licença de vez em quando. Sem internet, ele continua liberado por até 30 dias."]
 ];
 
 export const revalidate = 300;
