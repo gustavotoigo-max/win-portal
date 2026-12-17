@@ -123,6 +123,17 @@ e não devem ser renomeados. O valor `software` devolvido no payload é sempre
 | mdb-integrity | MDBIntegrity | MDBIntegrity.exe |
 | empty-folder-cleaner | EmptyFolderCleaner | EmptyFolders.exe |
 | complete-solution | SolucaoCompleta | SolucaoCompleta.exe |
+| nexodvr | NexoDVR | NexoDVR.exe |
+| nexovideo | NexoVideo | NexoVideo.exe |
+| supercopy | SuperCopy | SuperCopy.exe |
+| hexcompare | HexCompare | HexCompare.exe |
+| gerador-de-listagem | GeradorListagem | GeradorListagem.exe |
+| driveflow | DriveFlow | DriveFlow.exe |
+
+Os seis últimos são os softwares padronizados (biblioteca `marca_ui`/`MarcaUi` dos
+repositórios de identidade visual). Eles enviam `software` = id do produto, guardam a
+licença em `%LOCALAPPDATA%\Nexotool\Licencas\<produto>.dat` e só existem com licença na
+marca Nexotool.
 
 ## Variáveis de ambiente do contrato
 

@@ -62,7 +62,7 @@ test("catálogo preserva os contratos dos dez softwares e os dois produtos atuai
   assert.equal(new Set(products.map((product) => product.orderPrefix)).size, 18);
   for (const [id, asset] of padronizados) {
     const product = getProductOrNull(id);
-    assert.equal(product.server, true, id);
+    assert.ok(!product.server, id);
     assert.equal(product.releaseAsset, asset);
     assert.equal(productPath(id), `/pt/solucoes/${id}`);
     assert.equal(getProductBySoftware(asset.replace(/\.exe$/, ""))?.id, id);
