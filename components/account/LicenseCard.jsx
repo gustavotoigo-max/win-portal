@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LicenseKey } from "@/components/account/LicenseKey";
+import NewKeyButton from "@/components/account/NewKeyButton";
 import ReleaseMachineButton from "@/components/account/ReleaseMachineButton";
 import NpapActionButton from "@/components/admin/NpapActionButton";
 import Icon from "@/components/site/Icon";
@@ -28,7 +29,11 @@ export default function LicenseCard({ license }) {
         ) : (
           <div>
             <span className="field-label">Chave de ativação</span>
-            <LicenseKey licenseKey={license.key} />
+            {license.keyHidden ? (
+              license.status === "active" && <NewKeyButton licenseId={license.id} />
+            ) : (
+              <LicenseKey licenseKey={license.key} />
+            )}
           </div>
         )}
 
