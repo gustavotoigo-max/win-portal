@@ -2,13 +2,10 @@ import { NextResponse } from "next/server";
 import { buildLicensePayload, errorResponse, successResponse } from "@/lib/license-crypto";
 import { query, queryOne } from "@/lib/neon/database";
 import { getProductBySoftware } from "@/lib/products";
+import { componentesValidos, mesmoComputador, requestIp } from "@/lib/licenses/protecao";
 
 function isExpired(expiresAt) {
   return expiresAt && new Date(expiresAt) < new Date();
-}
-
-function requestIp(request) {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
 }
 
 export async function POST(request) {
@@ -21,8 +18,11 @@ export async function POST(request) {
       email,
       machine_id: machineId,
       software_version: softwareVersion,
-      system_info: systemInfo
+      system_info: systemInfo,
+      legacy_machine_id: legacyMachineId,
+      machine_components: rawComponents
     } = body;
+    const components = componentesValidos(rawComponents);
 
     if (!licenseId || !activationId || !email || !machineId || !software) {
       return NextResponse.json(
@@ -39,7 +39,7 @@ export async function POST(request) {
     }
 
     const activation = await queryOne(
-      `select id, license_id, machine_id, status
+      `select id, license_id, machine_id, status, system_info
        from public.activations
        where id = $1 and license_id = $2`,
       [activationId, licenseId]
@@ -51,7 +51,9 @@ export async function POST(request) {
       });
     }
 
-    if (activation.machine_id !== machineId) {
+    // Programas novos mandam o id antigo e as pecas da maquina: o site aceita a troca
+    // do id antigo pelo novo, ou a troca de uma peca (2 de 3 iguais).
+    if (!mesmoComputador(activation, { machineId, legacyMachineId, components })) {
       return NextResponse.json(errorResponse("MACHINE_MISMATCH", "Machine ID nao confere."));
     }
 
@@ -108,14 +110,19 @@ export async function POST(request) {
     }
 
     const now = new Date();
-    const activationSystemInfo = { ...(systemInfo || {}), software: product.aliases?.[0] || product.name };
+    const activationSystemInfo = {
+      ...(systemInfo || {}),
+      software: product.aliases?.[0] || product.name,
+      ...(components ? { machine_components: components } : {})
+    };
     await query(
       `update public.activations
        set software_version = $1, system_info = $2::jsonb,
-           last_seen_at = $3, last_validated_at = $3
+           last_seen_at = $3, last_validated_at = $3, machine_id = $5
        where id = $4`,
-      [softwareVersion, JSON.stringify(activationSystemInfo), now.toISOString(), activationId]
+      [softwareVersion, JSON.stringify(activationSystemInfo), now.toISOString(), activationId, machineId]
     );
+    activation.machine_id = machineId;
 
     await query(
       `insert into public.validation_logs (
