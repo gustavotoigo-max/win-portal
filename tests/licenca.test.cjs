@@ -62,11 +62,19 @@ test("mesmo computador: id igual, id antigo ou 2 de 3 peças", () => {
   const { mesmoComputador, componentesValidos } = loadModule("lib/licenses/protecao.js", db);
   const h = (c) => c.repeat(64);
   const salvo = { machine_id: "antigo", system_info: { machine_components: { guid: h("a"), board: h("b"), disk: h("c") } } };
+  const antigo = { machine_id: "antigo", system_info: {} };
   assert.ok(mesmoComputador(salvo, { machineId: "antigo" }));
-  assert.ok(mesmoComputador(salvo, { machineId: "novo", legacyMachineId: "antigo" }));
+  // id antigo so vale enquanto a ativacao nao tem pecas salvas
+  assert.ok(mesmoComputador(antigo, { machineId: "novo", legacyMachineId: "antigo" }));
+  assert.ok(!mesmoComputador(salvo, { machineId: "novo", legacyMachineId: "antigo" }));
+  // troca de disco: guid e placa iguais
   assert.ok(mesmoComputador(salvo, { machineId: "novo", components: { guid: h("a"), board: h("b"), disk: h("d") } }));
+  // Windows reinstalado no mesmo disco: placa e disco iguais
+  assert.ok(mesmoComputador(salvo, { machineId: "novo", components: { guid: h("f"), board: h("b"), disk: h("c") } }));
+  // clone do disco em outra maquina: guid e disco iguais, placa diferente
+  assert.ok(!mesmoComputador(salvo, { machineId: "novo", components: { guid: h("a"), board: h("e"), disk: h("c") } }));
   assert.ok(!mesmoComputador(salvo, { machineId: "novo", components: { guid: h("a"), board: h("e"), disk: h("d") } }));
-  assert.ok(!mesmoComputador({ machine_id: "x", system_info: {} }, { machineId: "novo", components: { guid: h("a"), board: h("b") } }));
+  assert.ok(!mesmoComputador(antigo, { machineId: "novo", components: { guid: h("a"), board: h("b") } }));
   assert.equal(componentesValidos({ guid: "curto", board: h("B") }).board, h("b"));
   assert.equal(componentesValidos({ guid: "curto" }), null);
 });

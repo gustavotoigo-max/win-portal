@@ -104,7 +104,7 @@ Tudo abaixo é aditivo: programas antigos continuam funcionando sem mudança.
 - Pedido de `ativar` e `revalidar` pode levar `legacy_machine_id` (o id antigo, só
   MachineGuid) e `machine_components` (`{ "guid", "board", "disk" }`, cada um
   SHA-256 hex). O site trata como o mesmo computador quando o `machine_id` é igual,
-  quando o id antigo é o salvo, ou quando 2 das 3 peças batem; então troca o
+  quando a ativação ainda não tem peças salvas e o id antigo é o salvo, ou quando 2 das 3 peças batem sem a placa-mãe mudar (clone de disco em outra máquina não passa); então troca o
   `machine_id` salvo pelo novo e guarda as peças em `system_info.machine_components`.
 - `ativar` registra cada recusa de chave ou e-mail em `validation_logs`
   (`result = 'DENIED'`). Com 10 recusas do mesmo IP em 15 minutos responde
