@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { recordLicenseEvent } from "@/lib/licenses/issue";
+import { desvinculosRecentes, LIMITE_DESVINCULAR_30_DIAS, NOTA_DESVINCULAR_CLIENTE } from "@/lib/licenses/protecao";
 import { query, queryOne } from "@/lib/neon/database";
 import { getCurrentUser } from "@/lib/session";
 
@@ -30,11 +31,22 @@ export async function POST(request) {
       return NextResponse.json({ ok: false, message: "Ativação não encontrada." }, { status: 404 });
     }
 
+    // Limite para a mesma licenca nao rodar em varios computadores alternando.
+    if (await desvinculosRecentes(activation.license_id) >= LIMITE_DESVINCULAR_30_DIAS) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: `Você já desvinculou ${LIMITE_DESVINCULAR_30_DIAS} computadores desta licença nos últimos 30 dias. Fale com o suporte para liberar outro.`
+        },
+        { status: 429 }
+      );
+    }
+
     await query("delete from public.activations where id = $1", [activation.id]);
     await recordLicenseEvent(
       activation.license_id,
       "clear_activation",
-      `Machine ${activation.machine} released by customer`
+      `Machine ${activation.machine} ${NOTA_DESVINCULAR_CLIENTE}`
     );
 
     return NextResponse.json({ ok: true, message: "Computador desvinculado." });

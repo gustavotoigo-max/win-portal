@@ -82,7 +82,8 @@ Erros adicionais: `INVALID_ACTIVATION` (404) se a ativação não existir mais,
     "software_version": "...", "issued_at_utc": "...", "expires_at_utc": null,
     "last_validation_utc": "...", "last_server_validation_utc": "...",
     "status": "ACTIVE", "revoked": false, "revoked_at_utc": null,
-    "offline_allowed": true, "offline_max_days": 30, "features": ["core"]
+    "offline_allowed": true, "offline_max_days": 30, "features": ["core"],
+    "server_time_utc": "...", "valid_until_utc": "..."
   },
   "signature": "<Ed25519 base64 sobre o JSON canônico de license>"
 }
@@ -90,6 +91,32 @@ Erros adicionais: `INVALID_ACTIVATION` (404) se a ativação não existir mais,
 
 O JSON canônico ordena as chaves recursivamente e não tem espaços
 (`canonicalJson` em `lib/license-crypto.js`).
+
+### Proteção da licença por computador (desde 18/12/2026)
+
+Tudo abaixo é aditivo: programas antigos continuam funcionando sem mudança.
+
+- `valid_until_utc` (assinado): até quando a licença vale no computador sem
+  conferir no site = o menor entre agora + `offline_max_days` (30) e o fim da
+  compra (`expires_at`). Sem offline permitido, vale só até agora. Com internet o
+  programa renova a cada abertura. `server_time_utc` (assinado) é a hora do site,
+  para o programa perceber relógio atrasado.
+- Pedido de `ativar` e `revalidar` pode levar `legacy_machine_id` (o id antigo, só
+  MachineGuid) e `machine_components` (`{ "guid", "board", "disk" }`, cada um
+  SHA-256 hex). O site trata como o mesmo computador quando o `machine_id` é igual,
+  quando a ativação ainda não tem peças salvas e o id antigo é o salvo, ou quando 2 das 3 peças batem sem a placa-mãe mudar (clone de disco em outra máquina não passa); então troca o
+  `machine_id` salvo pelo novo e guarda as peças em `system_info.machine_components`.
+- `ativar` registra cada recusa de chave ou e-mail em `validation_logs`
+  (`result = 'DENIED'`). Com 10 recusas do mesmo IP em 15 minutos responde
+  `TOO_MANY_ATTEMPTS` (HTTP 429). Computador com ativação `blocked` recebe
+  `MACHINE_BLOCKED`.
+- O cliente desvincula no máximo 3 computadores por licença a cada 30 dias em
+  Minha conta (o ADM não tem limite).
+- O ADM mostra "Uso suspeito das licenças": mesmo computador conferindo de 5 ou
+  mais IPs em 7 dias, licenças com 3 ou mais computadores desvinculados em 30
+  dias, e IPs com muitas recusas.
+
+Regras em `lib/licenses/protecao.js`.
 
 ### Resposta de erro
 
